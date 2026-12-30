@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold 10-second signal tester</title>
+<meta name="claude:search" content="A test page for 10-second gold buy or sell signals. Press Signal to get BUY or SELL from short-term price momentum, watch a 10 second countdown, and see each result logged as a win, loss or tie with win rate and net result. Like a paper-trading or demo signal checker for binary options.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;600&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf3dc,#1b1710);--band:light-dark(#e9c45a,#3a2e12);--ink:light-dark(#1f1a0e,#f6edd5);--soft:light-dark(#5e5236,#c9bb95);--card:light-dark(#fffaf0,#262012);--line:light-dark(#e2d3a6,#4a3d1d);--buy:#14995a;--sell:#d33a2c;--tie:light-dark(#7a6d4c,#a99a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text","Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.ar{font-family:"Noto Sans Arabic",sans-serif;direction:rtl;unicode-bidi:isolate}
+header{background:var(--band);padding:18px 16px 14px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+h1{font:800 clamp(26px,6vw,40px)/1.05 "Red Hat Display",sans-serif;margin:0 0 6px}
+.warn{margin:0;font-size:14px;color:var(--ink)}
+.warn b{font-weight:600}
+main{padding:16px 0 40px}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:8px 0 4px}
+.price .v{font:800 clamp(38px,11vw,60px)/1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.price .meta{font-size:14px;color:var(--soft)}
+#feed{font-size:13px;color:var(--soft);margin:0 0 14px}
+#feed.bad{color:var(--sell);font-weight:600}
+#go{display:block;width:100%;min-height:96px;border:0;border-radius:18px;background:var(--ink);color:var(--bg);font:800 30px/1.1 "Red Hat Display",sans-serif;cursor:pointer;touch-action:manipulation}
+#go .ar{display:block;font-size:20px;font-weight:700;margin-top:2px}
+#go:disabled{opacity:.45;cursor:default}
+#go:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--buy);outline-offset:3px}
+#out{margin:14px 0;border-radius:18px;padding:18px;text-align:center;background:var(--card);border:2px solid var(--line);min-height:150px}
+#out .sig{font:800 clamp(44px,14vw,72px)/1 "Red Hat Display",sans-serif}
+#out .sig.buy{color:var(--buy)}#out .sig.sell{color:var(--sell)}#out .sig.wait{color:var(--tie);font-size:30px}
+#out .sub{color:var(--soft);font-size:15px;margin-top:6px}
+#out .cd{font:800 44px/1 "Red Hat Display",sans-serif;margin-top:8px;font-variant-numeric:tabular-nums}
+#out .res{font:800 30px/1.1 "Red Hat Display",sans-serif;margin-top:10px}
+.res.win{color:var(--buy)}.res.loss{color:var(--sell)}.res.tie{color:var(--tie)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+@media(min-width:620px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat .k{font-size:13px;color:var(--soft)}
+.stat .n{font:800 26px/1.15 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.stat .n.good{color:var(--buy)}.stat .n.bad{color:var(--sell)}
+.bar{height:12px;border-radius:6px;background:var(--line);position:relative;margin:6px 0 2px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--buy)}
+.bar s{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink)}
+.set{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:8px 0 18px}
+label{font-size:14px;color:var(--soft);display:grid;gap:4px}
+input{font:600 16px "Red Hat Text",sans-serif;width:120px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Red Hat Text",sans-serif;cursor:pointer}
+h2{font:800 22px/1.2 "Red Hat Display",sans-serif;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:start;padding:7px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--soft)}
+td.win{color:var(--buy);font-weight:600}td.loss{color:var(--sell);font-weight:600}td.tie{color:var(--tie)}
+#empty{color:var(--soft);font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:12px 0;font-size:15px}
+summary{cursor:pointer;font-weight:600}
+#confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px}
+#confirm.on{display:flex}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Gold 10-second signal tester</h1>
+<p class="warn"><b>A test tool for your Pocket Option demo account, not a promise of profit.</b> <span class="ar">أداة تجربة لحساب الديمو فقط، وليست وعدًا بالربح.</span> The price here comes from a different feed than Pocket Option, so the two can differ.</p>
+</div></header>
+<main class="wrap">
+<div class="price"><span class="v" id="px">—</span><span class="meta" id="ba">Gold price, waiting for feed · <span class="ar">سعر الذهب</span></span></div>
+<p id="feed">Connecting…</p>
+
+<button id="go" disabled>Signal<span class="ar">إشارة</span></button>
+
+<div id="out"><div class="sub" id="hint">Collecting 20 seconds of prices before the first signal…</div></div>
+
+<div class="stats">
+<div class="stat"><div class="k">Win rate · <span class="ar">نسبة الربح</span></div><div class="n" id="wr">—</div><div class="bar"><i id="wrbar" style="width:0"></i><s id="bebar" style="left:54%"></s></div><div class="k" id="be">Break-even 54.1%</div></div>
+<div class="stat"><div class="k">Trades · <span class="ar">الصفقات</span></div><div class="n" id="cnt">0</div><div class="k" id="wl">0 win, 0 loss, 0 tie</div></div>
+<div class="stat"><div class="k">Net result · <span class="ar">صافي النتيجة</span></div><div class="n" id="net">$0.00</div><div class="k" id="netk">at $1 a trade</div></div>
+<div class="stat"><div class="k">Last 20 · <span class="ar">آخر ٢٠</span></div><div class="n" id="l20">—</div><div class="k">win rate of last 20</div></div>
+</div>
+
+<div class="set">
+<label for="pay">Payout % · <span class="ar">نسبة العائد</span><input id="pay" type="number" min="1" max="100" step="1" value="85" inputmode="numeric"></label>
+<label for="stake">Stake $ · <span class="ar">المبلغ</span><input id="stake" type="number" min="0.01" step="0.01" value="1" inputmode="decimal"></label>
+<button class="btn" id="copy">Copy log · <span class="ar">نسخ السجل</span></button>
+<button class="btn" id="clear">Clear log · <span class="ar">مسح السجل</span></button>
+</div>
+<div id="confirm">Delete every logged trade? <button class="btn" id="yes">Yes, clear</button><button class="btn" id="no">Keep it</button></div>
+
+<h2>Trade log · <span class="ar">سجل الصفقات</span></h2>
+<div class="scroll"><table id="log"><thead><tr><th>Time</th><th>Signal</th><th>Entry</th><th>Exit</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="empty">No trades yet. Press Signal, place the same trade on demo, and the result shows here after 10 seconds.</p>
+
+<details open><summary>How the signal works</summary>
+<p>Each second the page keeps the latest gold price. When you press Signal it compares the average of the last 5 seconds with the average of the last 20 seconds. If the short average is higher, it says <b>BUY</b> (<span class="ar">شراء</span>); if lower, <b>SELL</b> (<span class="ar">بيع</span>). If they are within 1 cent, it says wait, because there is no move to follow.</p>
+<p>It then takes the price at the moment you pressed as the entry and the price 10 seconds later as the exit. Exit above entry wins a BUY, exit below wins a SELL, and no change is a tie (stake back).</p>
+<p>With a payout of P%, you need to win 1 ÷ (1 + P/100) of trades to break even: 54.1% at 85%. A win rate under that line loses money over time.</p>
+</details>
+<details><summary>Where the price comes from</summary>
+<p>The page reads PAX Gold (PAXG/USDT) from Binance's public live stream, the middle of the best buy and sell quote. One PAXG is backed by one troy ounce of gold, so it follows gold closely, usually within a few dollars, and updates within about a second. It is not Pocket Option's own price.</p>
+<p><b>Gold OTC on Pocket Option is its own made-up price, not the real market.</b> Signals from the real gold price don't apply to it. Compare these signals only with Pocket Option's regular gold pair, when the gold market is open (Monday to Friday). <span class="ar">زوج الذهب OTC سعره مصطنع، فلا تقارنه بهذه الإشارات.</span></p>
+<p>Your log stays in this browser only.</p>
+</details>
+</main>
+<script>
+{
+const KEY='gst-log-v1',SKEY='gst-set-v1',WINDOW=10;
+const $=i=>document.getElementById(i);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let log=load(KEY,[]);if(!Array.isArray(log))log=[];
+const st=load(SKEY,{});if(st.pay)$('pay').value=st.pay;if(st.stake)$('stake').value=st.stake;
+
+let mid=null,bid=null,ask=null,lastAt=0,secs=[],busy=false,src='';
+const fmt=v=>v==null?'—':v.toFixed(2);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function onQuote(b,a){b=+b;a=+a;if(!(b>0&&a>0))return;bid=b;ask=a;mid=(b+a)/2;lastAt=Date.now();$('px').textContent=fmt(mid);$('ba').innerHTML='Bid '+fmt(bid)+' · Ask '+fmt(ask)+' · <span class="ar">سعر الذهب</span>'}
+
+// feed: Binance PAXGUSDT best quote, websocket with fallbacks, then REST polling
+const WS=['wss://stream.binance.com:9443/ws/paxgusdt@bookTicker','wss://data-stream.binance.vision/ws/paxgusdt@bookTicker'];
+let wsTry=0,poll=null;
+function connect(){
+ if(wsTry>=WS.length){startPoll();return}
+ const url=WS[wsTry];let ok=false,ws;
+ try{ws=new WebSocket(url)}catch(e){wsTry++;connect();return}
+ ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.b&&d.a){ok=true;src='Binance live stream';onQuote(d.b,d.a)}}catch(x){}};
+ ws.onclose=()=>{if(!ok)wsTry++;setTimeout(connect,ok?1000:200)};
+ ws.onerror=()=>{try{ws.close()}catch(x){}};
+}
+function startPoll(){
+ if(poll)return;src='Binance, checked every second';
+ poll=setInterval(async()=>{try{const r=await fetch('https://data-api.binance.vision/api/v3/ticker/bookTicker?symbol=PAXGUSDT',{cache:'no-store'});const d=await r.json();onQuote(d.bidPrice,d.askPrice)}catch(e){}},1000);
+}
+connect();
+
+// once a second: keep last price, update feed line and button
+setInterval(()=>{
+ const age=lastAt?(Date.now()-lastAt)/1000:Infinity;
+ if(mid!=null&&age<15){secs.push(mid);if(secs.length>120)secs.shift()}
+ const f=$('feed');
+ if(!lastAt){f.textContent=Date.now()-t0>12000?'Can\'t reach the gold price. Check your internet; this page needs a normal browser, not the Claude app.':'Connecting…';f.className=Date.now()-t0>12000?'bad':''}
+ else if(age>=15){f.textContent='Price stopped updating '+Math.round(age)+' s ago. Signals are paused.';f.className='bad';secs=[]}
+ else{f.textContent='PAX Gold (PAXG/USDT) · '+src+' · updated '+(age<1?'now':Math.round(age)+' s ago');f.className=''}
+ const ready=secs.length>=20&&age<15;
+ $('go').disabled=busy||!ready;
+ if(!busy&&!ready&&lastAt&&age<15)$('out').innerHTML='<div class="sub">Collecting prices: '+secs.length+' of 20 seconds…</div>';
+ else if(!busy&&ready&&$('out').dataset.idle!=='1'&&!$('out').dataset.done){$('out').innerHTML='<div class="sub">Ready. Press Signal. <span class="ar">جاهز، اضغط إشارة</span></div>';$('out').dataset.idle='1'}
+},1000);
+const t0=Date.now();
+
+const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+function signal(){
+ const f=avg(secs.slice(-5)),s=avg(secs.slice(-20)),d=f-s;
+ if(Math.abs(d)<0.01)return null;
+ return d>0?'BUY':'SELL';
+}
+
+$('go').addEventListener('click',()=>{
+ if(busy||mid==null)return;
+ const sig=signal(),out=$('out');out.dataset.idle='';delete out.dataset.done;
+ if(!sig){out.innerHTML='<div class="sig wait">Wait · <span class="ar">انتظر</span></div><div class="sub">No clear move right now. Try again in a few seconds.</div>';out.dataset.done='1';return}
+ busy=true;$('go').disabled=true;
+ const entry=mid,time=new Date(),ar=sig==='BUY'?'شراء':'بيع',cls=sig.toLowerCase();
+ let left=WINDOW;
+ const draw=()=>{out.innerHTML='<div class="sig '+cls+'">'+sig+' <span class="ar">'+ar+'</span></div><div class="sub">10 seconds · entry '+fmt(entry)+'</div><div class="cd">'+left+'</div>'};
+ draw();
+ const timer=setInterval(()=>{left--;if(left>0){draw();return}
+  clearInterval(timer);
+  const exit=mid,age=(Date.now()-lastAt)/1000;
+  let res;
+  if(age>=15)res='void';
+  else if(exit===entry)res='tie';
+  else res=(exit>entry)===(sig==='BUY')?'win':'loss';
+  if(res!=='void')log.push({t:time.getTime(),sig,entry:+entry.toFixed(2),exit:+exit.toFixed(2),res});
+  save(KEY,log);
+  const lab={win:'Win · <span class="ar">ربح</span>',loss:'Loss · <span class="ar">خسارة</span>',tie:'Tie · <span class="ar">تعادل</span>',void:'Not counted, the price stopped updating'}[res];
+  out.innerHTML='<div class="sig '+cls+'">'+sig+' <span class="ar">'+ar+'</span></div><div class="sub">Entry '+fmt(entry)+' → exit '+fmt(exit)+'</div><div class="res '+res+'">'+lab+'</div>';
+  out.dataset.done='1';busy=false;render();
+ },1000);
+});
+
+function stats(){
+ const p=Math.max(0,+$('pay').value||0)/100,k=Math.max(0,+$('stake').value||0);
+ const w=log.filter(r=>r.res==='win').length,l=log.filter(r=>r.res==='loss').length,t=log.filter(r=>r.res==='tie').length;
+ const last=log.slice(-20).filter(r=>r.res!=='tie'),lw=last.filter(r=>r.res==='win').length;
+ return{p,k,w,l,t,wr:w+l?w/(w+l):null,be:1/(1+p),net:(w*p-l)*k,l20:last.length?lw/last.length:null};
+}
+function render(){
+ const s=stats(),pct=v=>v==null?'—':(v*100).toFixed(1)+'%';
+ $('wr').textContent=pct(s.wr);$('wr').className='n '+(s.wr==null?'':s.wr>=s.be?'good':'bad');
+ $('wrbar').style.width=(s.wr==null?0:s.wr*100)+'%';$('bebar').style.left=(s.be*100)+'%';
+ $('be').textContent='Break-even '+pct(s.be)+' at '+Math.round(s.p*100)+'% payout';
+ $('cnt').textContent=log.length;$('wl').textContent=s.w+' win, '+s.l+' loss, '+s.t+' tie';
+ $('net').textContent=(s.net<0?'−$':'$')+Math.abs(s.net).toFixed(2);$('net').className='n '+(s.net>0?'good':s.net<0?'bad':'');
+ $('netk').textContent='at $'+s.k.toFixed(2)+' a trade';
+ $('l20').textContent=pct(s.l20);
+ const lab={win:'Win',loss:'Loss',tie:'Tie'};
+ $('rows').innerHTML=log.slice().reverse().map(r=>'<tr><td>'+esc(new Date(r.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}))+'</td><td>'+esc(r.sig)+'</td><td>'+esc(fmt(+r.entry))+'</td><td>'+esc(fmt(+r.exit))+'</td><td class="'+esc(r.res)+'">'+esc(lab[r.res]||r.res)+'</td></tr>').join('');
+ $('empty').style.display=log.length?'none':'';
+}
+for(const id of['pay','stake'])$(id).addEventListener('input',()=>{save(SKEY,{pay:$('pay').value,stake:$('stake').value});render()});
+$('copy').addEventListener('click',async()=>{
+ const txt='time,signal,entry,exit,result\n'+log.map(r=>[new Date(r.t).toLocaleString(),r.sig,r.entry,r.exit,r.res].join(',')).join('\n');
+ try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy failed'}
+ setTimeout(()=>{$('copy').innerHTML='Copy log · <span class="ar">نسخ السجل</span>'},1500);
+});
+$('clear').addEventListener('click',()=>$('confirm').classList.add('on'));
+$('no').addEventListener('click',()=>$('confirm').classList.remove('on'));
+$('yes').addEventListener('click',()=>{log=[];save(KEY,log);$('confirm').classList.remove('on');render()});
+render();
+}
+</script>
+</body>
+</html>
