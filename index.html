@@ -28,12 +28,12 @@ main{padding:16px 0 40px}
 #go .ar{display:block;font-size:20px;font-weight:700;margin-top:2px}
 #go:disabled{opacity:.45;cursor:default}
 #go:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--buy);outline-offset:3px}
-#out{margin:14px 0;border-radius:18px;padding:18px;text-align:center;background:var(--card);border:2px solid var(--line);min-height:150px}
-#out .sig{font:800 clamp(44px,14vw,72px)/1 "Red Hat Display",sans-serif}
-#out .sig.buy{color:var(--buy)}#out .sig.sell{color:var(--sell)}#out .sig.wait{color:var(--tie);font-size:30px}
-#out .sub{color:var(--soft);font-size:15px;margin-top:6px}
-#out .cd{font:800 44px/1 "Red Hat Display",sans-serif;margin-top:8px;font-variant-numeric:tabular-nums}
-#out .res{font:800 30px/1.1 "Red Hat Display",sans-serif;margin-top:10px}
+#out,.box{margin:14px 0;border-radius:18px;padding:18px;text-align:center;background:var(--card);border:2px solid var(--line);min-height:150px}
+#out .sig,.box .sig{font:800 clamp(44px,14vw,72px)/1 "Red Hat Display",sans-serif}
+#out .sig.buy,.box .sig.buy{color:var(--buy)}#out .sig.sell,.box .sig.sell{color:var(--sell)}#out .sig.wait{color:var(--tie);font-size:30px}
+#out .sub,.box .sub{color:var(--soft);font-size:15px;margin-top:6px}
+#out .cd,.box .cd{font:800 44px/1 "Red Hat Display",sans-serif;margin-top:8px;font-variant-numeric:tabular-nums}
+#out .res,.box .res{font:800 30px/1.1 "Red Hat Display",sans-serif;margin-top:10px}
 .res.win{color:var(--buy)}.res.loss{color:var(--sell)}.res.tie{color:var(--tie)}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
 @media(min-width:620px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -53,11 +53,32 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 th,td{text-align:start;padding:7px 6px;border-bottom:1px solid var(--line)}
 th{font-weight:600;color:var(--soft)}
 td.win{color:var(--buy);font-weight:600}td.loss{color:var(--sell);font-weight:600}td.tie{color:var(--tie)}
-#empty{color:var(--soft);font-size:14px}
+#empty,#oempty,#ohempty{color:var(--soft);font-size:14px}
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:12px 0;font-size:15px}
 summary{cursor:pointer;font-weight:600}
 #confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px}
 #confirm.on{display:flex}
+.s5>:first-child{grid-column:span 2}@media(min-width:620px){.s5{grid-template-columns:repeat(5,minmax(0,1fr))}.s5>:first-child{grid-column:auto}}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}
+.tab{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 17px/1.15 "Red Hat Display",sans-serif;cursor:pointer}
+.tab .ar{display:block;font-size:14px;font-weight:700}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick button,.resb button{min-height:96px;border:0;border-radius:18px;color:#fff;font:800 28px/1.1 "Red Hat Display",sans-serif;cursor:pointer;touch-action:manipulation}
+.pick button .ar,.resb button .ar{display:block;font-size:19px}
+.pick button:disabled{opacity:.35;cursor:default}
+#obuy,#rwin{background:var(--buy)}#osell,#rloss{background:var(--sell)}#rtie{background:var(--tie)}
+.resb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.resb button{min-height:72px;font-size:20px}.resb button .ar{font-size:15px}
+.stop{background:var(--sell);color:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;font-weight:600;display:none}
+.stop.on{display:block}.stop b{font:800 22px/1.2 "Red Hat Display",sans-serif;display:block}
+.hrs{display:grid;gap:6px;margin:6px 0}
+.hr{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.hr .t{height:14px;border-radius:7px;background:var(--line);position:relative;overflow:hidden}
+.hr .t i{position:absolute;inset:0 auto 0 0}
+select{font:600 16px "Red Hat Text",sans-serif;min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:15px;margin:10px 0}
+[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -67,6 +88,11 @@ summary{cursor:pointer;font-weight:600}
 <p class="warn"><b>A test tool for your Pocket Option demo account, not a promise of profit.</b> <span class="ar">أداة تجربة لحساب الديمو فقط، وليست وعدًا بالربح.</span> The price here comes from a different feed than Pocket Option, so the two can differ.</p>
 </div></header>
 <main class="wrap">
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" id="tlive" aria-selected="true">Real gold<span class="ar">الذهب الحقيقي</span></button>
+<button class="tab" role="tab" id="totc" aria-selected="false">Gold OTC<span class="ar">ذهب OTC</span></button>
+</div>
+<section id="live">
 <div class="price"><span class="v" id="px">—</span><span class="meta" id="ba">Gold price, waiting for feed · <span class="ar">سعر الذهب</span></span></div>
 <p id="feed">Connecting…</p>
 
@@ -81,13 +107,6 @@ summary{cursor:pointer;font-weight:600}
 <div class="stat"><div class="k">Last 20 · <span class="ar">آخر ٢٠</span></div><div class="n" id="l20">—</div><div class="k">win rate of last 20</div></div>
 </div>
 
-<div class="set">
-<label for="pay">Payout % · <span class="ar">نسبة العائد</span><input id="pay" type="number" min="1" max="100" step="1" value="85" inputmode="numeric"></label>
-<label for="stake">Stake $ · <span class="ar">المبلغ</span><input id="stake" type="number" min="0.01" step="0.01" value="1" inputmode="decimal"></label>
-<button class="btn" id="copy">Copy log · <span class="ar">نسخ السجل</span></button>
-<button class="btn" id="clear">Clear log · <span class="ar">مسح السجل</span></button>
-</div>
-<div id="confirm">Delete every logged trade? <button class="btn" id="yes">Yes, clear</button><button class="btn" id="no">Keep it</button></div>
 
 <h2>Trade log · <span class="ar">سجل الصفقات</span></h2>
 <div class="scroll"><table id="log"><thead><tr><th>Time</th><th>Signal</th><th>Entry</th><th>Exit</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -100,9 +119,40 @@ summary{cursor:pointer;font-weight:600}
 </details>
 <details><summary>Where the price comes from</summary>
 <p>The page reads PAX Gold (PAXG/USDT) from Binance's public live stream, the middle of the best buy and sell quote. One PAXG is backed by one troy ounce of gold, so it follows gold closely, usually within a few dollars, and updates within about a second. It is not Pocket Option's own price.</p>
-<p><b>Gold OTC on Pocket Option is its own made-up price, not the real market.</b> Signals from the real gold price don't apply to it. Compare these signals only with Pocket Option's regular gold pair, when the gold market is open (Monday to Friday). <span class="ar">زوج الذهب OTC سعره مصطنع، فلا تقارنه بهذه الإشارات.</span></p>
+<p><b>Gold OTC on Pocket Option is its own made-up price, not the real market.</b> Signals from the real gold price don't apply to it. Compare these signals only with Pocket Option's regular gold pair, when the gold market is open (Monday to Friday). For Gold OTC, use the Gold OTC tab. <span class="ar">زوج الذهب OTC سعره مصطنع، فلا تقارنه بهذه الإشارات.</span></p>
 <p>Your log stays in this browser only.</p>
 </details>
+</section>
+<section id="otc" hidden>
+<div class="note"><b>No signals in OTC mode.</b> Gold OTC is Pocket Option's own price and this page can't see it, so you choose Buy or Sell from your chart. The page times 10 seconds and keeps your score. <span class="ar">لا توجد إشارات في وضع OTC، أنت تختار الشراء أو البيع.</span></div>
+<div class="stop" id="ostop"><b>Stop for today · <span class="ar">توقف لليوم</span></b><span id="ostopt"></span></div>
+<div class="pick"><button id="obuy">Buy<span class="ar">شراء</span></button><button id="osell">Sell<span class="ar">بيع</span></button></div>
+<div id="oout" class="box"><div class="sub">Pick Buy or Sell when you place the trade on Pocket Option.</div></div>
+<div class="stats s5">
+<div class="stat"><div class="k">Win rate · <span class="ar">نسبة الربح</span></div><div class="n" id="owr">—</div><div class="bar"><i id="owrbar" style="width:0"></i><s id="obebar" style="left:54%"></s></div><div class="k" id="obe">Break-even 54.1%</div></div>
+<div class="stat"><div class="k">Trades · <span class="ar">الصفقات</span></div><div class="n" id="ocnt">0</div><div class="k" id="owl">0 win, 0 loss, 0 tie</div></div>
+<div class="stat"><div class="k">Net result · <span class="ar">صافي النتيجة</span></div><div class="n" id="onet">$0.00</div><div class="k" id="onetk">at $1 a trade</div></div>
+<div class="stat"><div class="k">Today · <span class="ar">اليوم</span></div><div class="n" id="otoday">0</div><div class="k" id="otodayk">losses today</div></div>
+<div class="stat"><div class="k">Losing streak · <span class="ar">خسائر متتالية</span></div><div class="n" id="ostreak">0</div><div class="k" id="ostreakk">longest 0</div></div>
+</div>
+<h2>By hour of day · <span class="ar">حسب الساعة</span></h2>
+<div class="hrs" id="ohrs"></div>
+<p id="ohempty" class="k">Your win rate for each hour shows here after your first trades.</p>
+<h2>Trade log · <span class="ar">سجل الصفقات</span></h2>
+<div class="scroll"><table><thead><tr><th>Time</th><th>Your pick</th><th>Result</th></tr></thead><tbody id="orows"></tbody></table></div>
+<p id="oempty">No OTC trades yet.</p>
+</section>
+<h2>Settings · <span class="ar">الإعدادات</span></h2>
+<div class="set">
+<label for="pay">Payout % · <span class="ar">نسبة العائد</span><input id="pay" type="number" min="1" max="100" step="1" value="85" inputmode="numeric"></label>
+<label for="stake">Stake $ · <span class="ar">المبلغ</span><input id="stake" type="number" min="0.01" step="0.01" value="1" inputmode="decimal"></label>
+<label for="lt">Daily stop · <span class="ar">حد الخسارة اليومي</span><select id="lt"><option value="losses">Losses</option><option value="amount">Amount $</option></select></label>
+<label for="lv">Limit · <span class="ar">الحد</span><input id="lv" type="number" min="1" step="1" value="5" inputmode="decimal"></label>
+<button class="btn" id="copy">Copy log · <span class="ar">نسخ السجل</span></button>
+<button class="btn" id="clear">Clear log · <span class="ar">مسح السجل</span></button>
+</div>
+<div id="confirm">Delete every <span id="cwhich">real gold</span> trade in the log? <button class="btn" id="yes">Yes, clear</button><button class="btn" id="no">Keep it</button></div>
+
 </main>
 <script>
 {
@@ -200,15 +250,80 @@ function render(){
  $('rows').innerHTML=log.slice().reverse().map(r=>'<tr><td>'+esc(new Date(r.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}))+'</td><td>'+esc(r.sig)+'</td><td>'+esc(fmt(+r.entry))+'</td><td>'+esc(fmt(+r.exit))+'</td><td class="'+esc(r.res)+'">'+esc(lab[r.res]||r.res)+'</td></tr>').join('');
  $('empty').style.display=log.length?'none':'';
 }
-for(const id of['pay','stake'])$(id).addEventListener('input',()=>{save(SKEY,{pay:$('pay').value,stake:$('stake').value});render()});
+// ---------- OTC mode: you pick, page times and scores ----------
+const OKEY='gst-otc-v1',MKEY='gst-mode-v1';
+let olog=load(OKEY,[]);if(!Array.isArray(olog))olog=[];
+if(st.lt)$('lt').value=st.lt;if(st.lv)$('lv').value=st.lv;
+let mode=load(MKEY,'live')==='otc'?'otc':'live',obusy=false,otimer=null,opend=null;
+function setMode(m){mode=m;save(MKEY,m);$('live').hidden=m!=='live';$('otc').hidden=m!=='otc';$('tlive').setAttribute('aria-selected',m==='live');$('totc').setAttribute('aria-selected',m==='otc')}
+$('tlive').addEventListener('click',()=>setMode('live'));$('totc').addEventListener('click',()=>setMode('otc'));
+const sameDay=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+function ostats(){
+ const p=Math.max(0,+$('pay').value||0)/100,k=Math.max(0,+$('stake').value||0),now=new Date();
+ const cnt=a=>({w:a.filter(r=>r.res==='win').length,l:a.filter(r=>r.res==='loss').length,t:a.filter(r=>r.res==='tie').length});
+ const all=cnt(olog),td=cnt(olog.filter(r=>sameDay(new Date(r.t),now)));
+ let cur=0,best=0;for(const r of olog){if(r.res==='loss'){cur++;best=Math.max(best,cur)}else if(r.res==='win')cur=0}
+ const hrs={};for(const r of olog){if(r.res==='tie')continue;const h=new Date(r.t).getHours();(hrs[h]=hrs[h]||{w:0,n:0}).n++;if(r.res==='win')hrs[h].w++}
+ const lt=$('lt').value,lv=Math.max(0,+$('lv').value||0),tdNet=(td.w*p-td.l)*k;
+ const stop=lv>0&&(lt==='amount'?-tdNet>=lv:td.l>=lv);
+ return{p,k,all,td,tdNet,cur,best,hrs,lt,lv,stop,wr:all.w+all.l?all.w/(all.w+all.l):null,be:1/(1+p),net:(all.w*p-all.l)*k};
+}
+const money=v=>(v<0?'−$':'$')+Math.abs(v).toFixed(2);
+function orender(){
+ const s=ostats(),pct=v=>v==null?'—':(v*100).toFixed(1)+'%';
+ $('owr').textContent=pct(s.wr);$('owr').className='n '+(s.wr==null?'':s.wr>=s.be?'good':'bad');
+ $('owrbar').style.width=(s.wr==null?0:s.wr*100)+'%';$('obebar').style.left=(s.be*100)+'%';
+ $('obe').textContent='Break-even '+pct(s.be)+' at '+Math.round(s.p*100)+'% payout';
+ $('ocnt').textContent=olog.length;$('owl').textContent=s.all.w+' win, '+s.all.l+' loss, '+s.all.t+' tie';
+ $('onet').textContent=money(s.net);$('onet').className='n '+(s.net>0?'good':s.net<0?'bad':'');$('onetk').textContent='at $'+s.k.toFixed(2)+' a trade';
+ if(s.lt==='amount'){$('otoday').textContent=money(s.tdNet);$('otodayk').textContent='today, stop at −$'+s.lv}
+ else{$('otoday').textContent=s.td.l+' / '+s.lv;$('otodayk').textContent='losses today, net '+money(s.tdNet)}
+ $('otoday').className='n '+(s.stop?'bad':'');
+ $('ostreak').textContent=s.cur;$('ostreak').className='n '+(s.cur>=3?'bad':'');$('ostreakk').textContent='now · longest '+s.best;
+ const hs=Object.keys(s.hrs).map(Number).sort((a,b)=>a-b),pad=h=>String(h).padStart(2,'0')+':00';
+ $('ohrs').innerHTML=hs.map(h=>{const x=s.hrs[h],r=x.w/x.n;return '<div class="hr"><span>'+pad(h)+'–'+pad((h+1)%24)+'</span><span class="t"><i style="width:'+(r*100).toFixed(0)+'%;background:'+(r>=s.be?'var(--buy)':'var(--sell)')+'"></i></span><span>'+(r*100).toFixed(0)+'% · '+x.n+'</span></div>'}).join('');
+ $('ohempty').style.display=hs.length?'none':'';
+ $('ostop').classList.toggle('on',s.stop);
+ $('ostopt').textContent=s.stop?(s.lt==='amount'?'You have lost '+money(-s.tdNet)+' today, which reaches your limit of $'+s.lv+'. ':'You have '+s.td.l+' losses today, which reaches your limit of '+s.lv+'. ')+'Trading after a run of losses is when most money is lost. The buttons come back tomorrow, or if you raise the limit in Settings.':'';
+ $('obuy').disabled=$('osell').disabled=obusy||s.stop;
+ const lab={win:'Win',loss:'Loss',tie:'Tie'};
+ $('orows').innerHTML=olog.slice().reverse().map(r=>'<tr><td>'+esc(new Date(r.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}))+'</td><td>'+esc(r.sig)+'</td><td class="'+esc(r.res)+'">'+esc(lab[r.res]||r.res)+'</td></tr>').join('');
+ $('oempty').style.display=olog.length?'none':'';
+}
+function opick(sig){
+ if(obusy||ostats().stop)return;
+ obusy=true;opend={t:Date.now(),sig};orender();
+ const cls=sig.toLowerCase(),ar=sig==='BUY'?'شراء':'بيع',out=$('oout');let left=WINDOW;
+ const head='<div class="sig '+cls+'">'+sig+' <span class="ar">'+ar+'</span></div>';
+ const draw=()=>{out.innerHTML=head+'<div class="cd">'+left+'</div><div class="sub">Wait for Pocket Option to close the trade. <button class="btn" id="ocancel">Cancel</button></div>';$('ocancel').addEventListener('click',ocancel)};
+ draw();
+ otimer=setInterval(()=>{left--;if(left>0){draw();return}clearInterval(otimer);otimer=null;
+  out.innerHTML=head+'<div class="sub">What did Pocket Option show? · <span class="ar">ما النتيجة؟</span></div><div class="resb"><button id="rwin">Win<span class="ar">ربح</span></button><button id="rloss">Loss<span class="ar">خسارة</span></button><button id="rtie">Tie<span class="ar">تعادل</span></button></div><div class="sub"><button class="btn" id="ocancel">Didn\'t trade, skip</button></div>';
+  $('rwin').addEventListener('click',()=>oresult('win'));$('rloss').addEventListener('click',()=>oresult('loss'));$('rtie').addEventListener('click',()=>oresult('tie'));$('ocancel').addEventListener('click',ocancel);
+ },1000);
+}
+function oresult(res){
+ if(!opend)return;olog.push({t:opend.t,sig:opend.sig,res});save(OKEY,olog);
+ const lab={win:'Win · <span class="ar">ربح</span>',loss:'Loss · <span class="ar">خسارة</span>',tie:'Tie · <span class="ar">تعادل</span>'}[res];
+ $('oout').innerHTML='<div class="sig '+opend.sig.toLowerCase()+'">'+opend.sig+'</div><div class="res '+res+'">'+lab+'</div><div class="sub">Saved. Pick Buy or Sell for your next trade.</div>';
+ opend=null;obusy=false;orender();
+}
+function ocancel(){if(otimer){clearInterval(otimer);otimer=null}opend=null;obusy=false;$('oout').innerHTML='<div class="sub">Skipped, nothing saved.</div>';orender()}
+$('obuy').addEventListener('click',()=>opick('BUY'));$('osell').addEventListener('click',()=>opick('SELL'));
+
+const saveSet=()=>save(SKEY,{pay:$('pay').value,stake:$('stake').value,lt:$('lt').value,lv:$('lv').value});
+for(const id of['pay','stake','lt','lv'])$(id).addEventListener(id==='lt'?'change':'input',()=>{saveSet();render();orender()});
 $('copy').addEventListener('click',async()=>{
- const txt='time,signal,entry,exit,result\n'+log.map(r=>[new Date(r.t).toLocaleString(),r.sig,r.entry,r.exit,r.res].join(',')).join('\n');
+ const txt=mode==='otc'?'time,pick,result\n'+olog.map(r=>[new Date(r.t).toLocaleString(),r.sig,r.res].join(',')).join('\n'):'time,signal,entry,exit,result\n'+log.map(r=>[new Date(r.t).toLocaleString(),r.sig,r.entry,r.exit,r.res].join(',')).join('\n');
  try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy failed'}
  setTimeout(()=>{$('copy').innerHTML='Copy log · <span class="ar">نسخ السجل</span>'},1500);
 });
-$('clear').addEventListener('click',()=>$('confirm').classList.add('on'));
+$('clear').addEventListener('click',()=>{$('cwhich').textContent=mode==='otc'?'OTC':'real gold';$('confirm').classList.add('on')});
 $('no').addEventListener('click',()=>$('confirm').classList.remove('on'));
-$('yes').addEventListener('click',()=>{log=[];save(KEY,log);$('confirm').classList.remove('on');render()});
+$('yes').addEventListener('click',()=>{if(mode==='otc'){olog=[];save(OKEY,olog)}else{log=[];save(KEY,log)}$('confirm').classList.remove('on');render();orender()});
+setInterval(orender,60000);
+setMode(mode);
+orender();
 render();
 }
 </script>
